@@ -71,7 +71,7 @@ def main() -> None:
         "$schema": "https://developer.microsoft.com/json-schemas/fabric/pbip/pbipProperties/1.0.0/schema.json",
         "version": "1.0",
         "artifacts": [{"report": {"path": f"{NAME}.Report"}}],
-        "settings": {"enableAutoRecovery": True},
+        "settings": {"enableAutoRecovery": False},   # que Desktop no restaure un estado viejo
     })
     write_json(REPORT / ".platform", {
         "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
@@ -130,6 +130,8 @@ def main() -> None:
             "displayOption": "FitToPage",
             "height": 720,
             "width": 1280,
+            # Las páginas de detalle y «Sobre los datos» no salen en las pestañas: se llega con botones
+            **({"visibility": "HiddenInViewMode"} if page.get("hidden") else {}),
         })
         for z, visual in enumerate(page.get("visuals", [])):
             visual["position"]["z"] = z * 1000

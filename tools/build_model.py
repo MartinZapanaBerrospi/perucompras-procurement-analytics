@@ -286,6 +286,120 @@ MEASURES = [
      None, "Pie de fuente para cada página."),
 ]
 
+# ---------------------------------------------------------------------------------------------
+# 8. Tablero: indicadores fijos (no dependen de segmentadores), comparaciones y colores
+# ---------------------------------------------------------------------------------------------
+
+FIRST_YEAR, LAST_YEAR = config.START[0], config.END[0]
+PREV_YEAR = LAST_YEAR - 1
+PERIOD = f"ene–{MONTHS_ES[CUTOFF_MONTH - 1][:3]}"                 # "ene–set"
+ACCENT, GRAY, DARK = "#1f5f99", "#c3c8cf", "#6c757d"
+GOOD, BAD, NEUTRAL = "#2a7d4f", "#b8433a", "#4a5058"
+
+
+def same_period(expr: str, year: int) -> str:
+    """El valor de expr de enero al mes de corte del año dado, sin importar los segmentadores."""
+    return (f"CALCULATE ( {expr}, REMOVEFILTERS ( dim_fecha ), dim_fecha[anio] = {year}, "
+            f"dim_fecha[mes] <= {CUTOFF_MONTH} )")
+
+
+def comparison(value: str, pp: bool = False) -> str:
+    """Texto '▼ 21,2 % vs ene–set 2025' (o en puntos porcentuales) para la tarjeta de KPI."""
+    change = "( a - b ) * 100" if pp else "DIVIDE ( a - b, b ) * 100"
+    unit = " pp" if pp else " %"
+    return (f"VAR a = {same_period(value, LAST_YEAR)}\nVAR b = {same_period(value, PREV_YEAR)}\n"
+            f"VAR v = {change}\nRETURN\n"
+            f"    IF ( v < 0, \"▼ \", \"▲ \" ) & SUBSTITUTE ( FORMAT ( ABS ( v ), \"0.0\", \"en-US\" ), \".\", \",\" )\n"
+            f"        &\"{unit} vs {PERIOD} {PREV_YEAR}\"")  # coma decimal, como en los textos
+
+
+def direction_color(value: str, good_when_up: bool | None) -> str:
+    """Verde si el cambio es bueno, rojo si es malo; gris oscuro si el sentido no es bueno ni malo."""
+    if good_when_up is None:
+        return f"\"{NEUTRAL}\""
+    up, down = (GOOD, BAD) if good_when_up else (BAD, GOOD)
+    return (f"VAR a = {same_period(value, LAST_YEAR)}\nVAR b = {same_period(value, PREV_YEAR)}\nRETURN\n"
+            f"    IF ( a >= b, \"{up}\", \"{down}\" )")
+
+
+KPIS = [  # (nombre corto, medida base, formato, ¿subir es bueno?, ¿en puntos porcentuales?)
+    ("monto (S/ millones)", "[Monto (S/ millones)]", "#,##0.0", True, False),
+    ("órdenes", "[Órdenes]", "#,##0", None, False),
+    ("proveedores", "[Proveedores con ventas]", "#,##0", True, False),
+    ("% Gran Compra", "[% Gran Compra]", "0.0%", True, True),
+]
+for short, base, fmt, good_up, pp in KPIS:
+    MEASURES += [
+        ("8. Tablero", f"KPI {short}", same_period(base, LAST_YEAR), fmt,
+         f"{short.capitalize()} de enero al corte de {LAST_YEAR}, sin importar los segmentadores."),
+        ("8. Tablero", f"KPI {short} comparación", comparison(base, pp), None,
+         f"Cambio frente al mismo periodo de {PREV_YEAR}, con flecha."),
+        ("8. Tablero", f"KPI {short} color", direction_color(base, good_up), None,
+         "Color de la comparación: verde si mejora, rojo si empeora."),
+    ]
+# El monto que baja se pinta en rojo porque el canal se achica; las órdenes son neutras (se consolidan).
+
+MEASURES += [
+    ("8. Tablero", f"Monto {PERIOD} {LAST_YEAR} (S/ millones)",
+     same_period("[Monto (S/ millones)]", LAST_YEAR), "#,##0.0",
+     f"Monto de enero al corte de {LAST_YEAR}, en el contexto de la fila (catálogo)."),
+    ("8. Tablero", f"Var. {PERIOD} {LAST_YEAR} vs {PREV_YEAR}",
+     f"VAR a = {same_period('[Monto]', LAST_YEAR)}\nVAR b = {same_period('[Monto]', PREV_YEAR)}\nRETURN\n"
+     "    IF ( NOT ISBLANK ( b ), DIVIDE ( a - b, b ) )",
+     "+0.0%;-0.0%;0.0%",
+     f"Variación del monto de enero al corte, {LAST_YEAR} frente a {PREV_YEAR}. No depende de segmentadores: "
+     "reemplaza a la variación interanual que pedía elegir un año."),
+    ("8. Tablero", "Color variación",
+     f"VAR v = [Var. {PERIOD} {LAST_YEAR} vs {PREV_YEAR}]\nRETURN\n"
+     f"    SWITCH ( TRUE (), ISBLANK ( v ), \"{NEUTRAL}\", v < 0, \"{BAD}\", \"{GOOD}\" )",
+     None, "Rojo si el monto baja, verde si sube."),
+    ("8. Tablero", "Rango del catálogo",
+     "IF (\n    HASONEVALUE ( dim_catalogo[catalogo] ),\n"
+     f"    RANKX ( ALL ( dim_catalogo ), {same_period('[Monto]', LAST_YEAR)}, , DESC )\n)",
+     "0", f"Puesto del catálogo por monto de enero al corte de {LAST_YEAR}."),
+    ("8. Tablero", f"Proveedores {PERIOD} {FIRST_YEAR}", same_period("[Proveedores con ventas]", FIRST_YEAR), "#,##0",
+     f"Proveedores con ventas de enero al corte de {FIRST_YEAR}."),
+    ("8. Tablero", f"Proveedores {PERIOD} {LAST_YEAR}", same_period("[Proveedores con ventas]", LAST_YEAR), "#,##0",
+     f"Proveedores con ventas de enero al corte de {LAST_YEAR}."),
+    ("8. Tablero", "Rango del catálogo comparable",
+     f"VAR comparables = FILTER ( ALL ( dim_catalogo ), [Proveedores {PERIOD} {FIRST_YEAR}] > 0 "
+     f"&& [Proveedores {PERIOD} {LAST_YEAR}] > 0 )\n"
+     "VAR actual = SELECTEDVALUE ( dim_catalogo[catalogo_id] )\nRETURN\n"
+     "    IF (\n        NOT ISBLANK ( actual ) && actual IN SELECTCOLUMNS ( comparables, \"id\", dim_catalogo[catalogo_id] ),\n"
+     "        RANKX ( comparables, CALCULATE ( [Monto], REMOVEFILTERS ( dim_fecha ) ), , DESC )\n    )",
+     "0", f"Puesto por monto total entre los catálogos con ventas en {FIRST_YEAR} y en {LAST_YEAR} (los que se pueden "
+     "comparar: otros nacieron o cerraron en el periodo)."),
+    ("8. Tablero", f"Proveedores {FIRST_YEAR} (7 mayores catálogos)",
+     f"VAR r = [Rango del catálogo comparable]\nRETURN\n    IF ( NOT ISBLANK ( r ) && r <= 7, [Proveedores {PERIOD} {FIRST_YEAR}] )",
+     "#,##0", f"Proveedores de enero al corte de {FIRST_YEAR}, solo en los 7 mayores catálogos comparables."),
+    ("8. Tablero", f"Proveedores {LAST_YEAR} (7 mayores catálogos)",
+     f"VAR r = [Rango del catálogo comparable]\nRETURN\n    IF ( NOT ISBLANK ( r ) && r <= 7, [Proveedores {PERIOD} {LAST_YEAR}] )",
+     "#,##0", f"Proveedores de enero al corte de {LAST_YEAR}, solo en los 7 mayores catálogos comparables."),
+    ("8. Tablero", "Órdenes (años completos)",
+     f"IF ( MAX ( dim_fecha[anio] ) <= {LAST_FULL_YEAR}, [Órdenes] )", "#,##0",
+     "Órdenes por año, sin el año en curso (incompleto)."),
+    ("8. Tablero", "Ticket mediano (años completos)",
+     f"IF ( MAX ( dim_fecha[anio] ) <= {LAST_FULL_YEAR}, [Ticket mediano] )", "#,##0",
+     "Ticket mediano por año, sin el año en curso (incompleto)."),
+    ("8. Tablero", "Color último año",
+     f"IF ( MAX ( dim_fecha[anio] ) = {LAST_YEAR}, \"{ACCENT}\", \"{GRAY}\" )", None,
+     f"Resalta {LAST_YEAR} en los gráficos por mes o por año."),
+    ("8. Tablero", "Color último año completo",
+     f"IF ( MAX ( dim_fecha[anio] ) = {LAST_FULL_YEAR}, \"{ACCENT}\", \"{GRAY}\" )", None,
+     f"Resalta {LAST_FULL_YEAR}, el último año completo."),
+    ("8. Tablero", "Color primer y último año",
+     f"SWITCH ( MAX ( dim_fecha[anio] ), {FIRST_YEAR}, \"{DARK}\", {LAST_YEAR}, \"{ACCENT}\", \"{GRAY}\" )", None,
+     f"{FIRST_YEAR} en gris oscuro y {LAST_YEAR} en azul: los dos años que se comparan."),
+    ("8. Tablero", "Color rubro",
+     "IF (\n    RANKX ( ALL ( dim_catalogo[rubro] ), CALCULATE ( [Monto] ), , DESC ) <= 2,\n"
+     f"    \"{ACCENT}\",\n    \"{GRAY}\"\n)", None, "Resalta los dos rubros con más monto."),
+    ("8. Tablero", "Color cierre de año",
+     f"IF ( MAX ( dim_fecha[mes] ) >= 10, \"{ACCENT}\", \"{GRAY}\" )", None, "Resalta octubre, noviembre y diciembre."),
+    ("8. Tablero", "Color tramo",
+     f"IF ( SELECTEDVALUE ( fact_orden[tramo_umbral_miles] ) = 99, \"{ACCENT}\", \"{GRAY}\" )", None,
+     "Resalta el tramo de S/ 99 000 a 99 999, justo bajo el umbral de la Gran Compra."),
+]
+
 
 # ---------------------------------------------------------------------------------------------
 # Escritura

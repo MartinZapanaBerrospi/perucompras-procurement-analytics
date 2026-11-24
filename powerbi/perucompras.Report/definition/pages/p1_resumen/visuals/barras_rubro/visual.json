@@ -3,11 +3,11 @@
   "name": "barras_rubro",
   "position": {
     "x": 848,
-    "y": 196,
-    "z": 8000,
-    "height": 300,
+    "y": 224,
+    "z": 12000,
+    "height": 410,
     "width": 408,
-    "tabOrder": 8000
+    "tabOrder": 12000
   },
   "visual": {
     "visualType": "clusteredBarChart",
@@ -43,6 +43,25 @@
                       "Entity": "_Medidas"
                     }
                   },
+                  "Property": "Participación en el monto"
+                }
+              },
+              "queryRef": "_Medidas.Participación en el monto",
+              "nativeQueryRef": "Participación en el monto",
+              "displayName": "% del monto"
+            }
+          ]
+        },
+        "Tooltips": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
                   "Property": "Monto (S/ millones)"
                 }
               },
@@ -63,7 +82,7 @@
                     "Entity": "_Medidas"
                   }
                 },
-                "Property": "Monto (S/ millones)"
+                "Property": "Participación en el monto"
               }
             },
             "direction": "Descending"
@@ -113,6 +132,13 @@
       "valueAxis": [
         {
           "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
             "showAxisTitle": {
               "expr": {
                 "Literal": {
@@ -125,7 +151,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#e9ecef'"
+                      "Value": "'#eef0f2'"
                     }
                   }
                 }
@@ -234,6 +260,37 @@
             }
           }
         }
+      ],
+      "dataPoint": [
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Medidas"
+                        }
+                      },
+                      "Property": "Color rubro"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "visualContainerObjects": {
@@ -320,7 +377,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Monto por rubro (S/ millones)'"
+                  "Value": "'Parte del monto por rubro, 2022–2026'"
                 }
               }
             },

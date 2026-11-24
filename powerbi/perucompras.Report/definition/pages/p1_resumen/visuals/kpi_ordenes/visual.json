@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.12.0/schema.json",
   "name": "kpi_ordenes",
   "position": {
-    "x": 274,
-    "y": 88,
-    "z": 3000,
+    "x": 336,
+    "y": 72,
+    "z": 5000,
     "height": 92,
-    "width": 232,
-    "tabOrder": 3000
+    "width": 296,
+    "tabOrder": 5000
   },
   "visual": {
     "visualType": "card",
@@ -23,11 +23,11 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "Órdenes"
+                  "Property": "KPI órdenes"
                 }
               },
-              "queryRef": "_Medidas.Órdenes",
-              "nativeQueryRef": "Órdenes"
+              "queryRef": "_Medidas.KPI órdenes",
+              "nativeQueryRef": "KPI órdenes"
             }
           ]
         }
@@ -40,7 +40,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "22D"
+                  "Value": "24D"
                 }
               }
             },
@@ -49,7 +49,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#1f5f99'"
+                      "Value": "'#1b1f24'"
                     }
                   }
                 }
@@ -170,7 +170,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Órdenes de compra'"
+                  "Value": "'Órdenes ene–set 2026'"
                 }
               }
             },

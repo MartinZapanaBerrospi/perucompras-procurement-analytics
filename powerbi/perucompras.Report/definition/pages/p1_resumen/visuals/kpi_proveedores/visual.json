@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.12.0/schema.json",
   "name": "kpi_proveedores",
   "position": {
-    "x": 774,
-    "y": 88,
-    "z": 5000,
+    "x": 648,
+    "y": 72,
+    "z": 7000,
     "height": 92,
-    "width": 232,
-    "tabOrder": 5000
+    "width": 296,
+    "tabOrder": 7000
   },
   "visual": {
     "visualType": "card",
@@ -23,11 +23,11 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "Proveedores con ventas"
+                  "Property": "KPI proveedores"
                 }
               },
-              "queryRef": "_Medidas.Proveedores con ventas",
-              "nativeQueryRef": "Proveedores con ventas"
+              "queryRef": "_Medidas.KPI proveedores",
+              "nativeQueryRef": "KPI proveedores"
             }
           ]
         }
@@ -40,7 +40,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "22D"
+                  "Value": "24D"
                 }
               }
             },
@@ -49,7 +49,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#1f5f99'"
+                      "Value": "'#1b1f24'"
                     }
                   }
                 }
@@ -170,7 +170,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Proveedores que vendieron'"
+                  "Value": "'Proveedores que vendieron, ene–set 2026'"
                 }
               }
             },

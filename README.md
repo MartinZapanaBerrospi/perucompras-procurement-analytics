@@ -64,13 +64,16 @@ año.
 ## El tablero
 
 **[Abrir el tablero publicado en Power BI](https://app.powerbi.com/view?r=eyJrIjoiZjYzMGVmYjAtNWMwNS00Y2RkLTliM2UtZjk5ZmJkNmRmMWYzIiwidCI6IjFlYmE0NDNmLTIzZTUtNDUzNC05MGQxLTA5NzZhYWJlODZhYyIsImMiOjR9&pageName=p1_resumen)**: se navega en el navegador, sin instalar
-nada. Las 7 páginas:
+nada. El recorrido tiene 5 páginas; cada título es la conclusión y el detalle queda en páginas
+ocultas que se abren con botones:
 
 | | |
 |---|---|
-| ![Catálogos](docs/img/02_catalogos.png) **2. Catálogos.** Monto, órdenes y ticket mediano por año; los 29 catálogos. | ![Concentración](docs/img/03_concentracion.png) **3. Concentración.** HHI, 3 mayores y proveedores para el 80 % por catálogo; proveedores activos por año. |
-| ![Entidades](docs/img/04_entidades.png) **4. Entidades.** Las 2 348 entidades por monto; al elegir una, en qué compra. | ![Calendario](docs/img/05_calendario.png) **5. Calendario.** Parte del gasto anual por mes y peso del cierre de año. |
-| ![Gran Compra](docs/img/06_gran_compra.png) **6. Gran Compra.** Compras ordinarias alrededor de S/ 100 000 y señales por año. | ![Notas](docs/img/07_notas.png) **7. Notas.** Definiciones, fuentes, validación y límites. |
+| ![Órdenes](docs/img/02_ordenes.png) **2. Órdenes.** Las órdenes cayeron 34 %, pero el ticket mediano subió 55 %. | ![Proveedores](docs/img/03_proveedores.png) **3. Proveedores.** La competencia es amplia, pero hay 35 % menos proveedores que en 2022. |
+| ![Calendario](docs/img/04_calendario.png) **4. Calendario.** Un tercio del gasto se va en octubre–diciembre. | ![Gran Compra](docs/img/05_gran_compra.png) **5. Gran Compra.** 286 compras quedaron justo debajo del umbral de Gran Compra. |
+
+Páginas ocultas: *Detalle: concentración* (HHI de los 29 catálogos), *Consulta: entidades* (las
+2 348 entidades) y *Sobre los datos* (fuente, corte y advertencias, con el botón ⓘ).
 
 Para abrirlo en Power BI Desktop, ver [powerbi/README.md](powerbi/README.md).
 
@@ -98,11 +101,11 @@ Cada fase tiene su documento, con lo que se hizo, lo que se encontró y lo que s
 | 1. Adquisición | Registro idempotente de los 57 meses con manifiesto SHA-256; descarga en navegador porque el portal bloquea scripts | [01_adquisicion.md](docs/01_adquisicion.md) |
 | 2. Calidad | Perfilado de 19 columnas, 59 reglas en seis dimensiones, 18 problemas con su decisión, atípicos, diccionario de datos | [02_calidad.md](docs/02_calidad.md) |
 | 3. Transformación | raw → staging (Parquet) → modelo en estrella; linaje de filas y montos; integridad referencial | [03_transformacion.md](docs/03_transformacion.md) |
-| 4. Modelado | PBIP con TMDL generado por script: 5 relaciones y 45 medidas DAX validadas contra Python | [04_modelado.md](docs/04_modelado.md) |
+| 4. Modelado | PBIP con TMDL generado por script: 5 relaciones y 45 medidas DAX validadas contra Python (más 29 de presentación del tablero) | [04_modelado.md](docs/04_modelado.md) |
 | 5. Análisis | Respuestas cuantificadas a las cinco preguntas, con tablas de soporte | [05_analisis.md](docs/05_analisis.md) |
-| 6. Tablero | 7 páginas y 56 visuales generados por script, revisados página por página | [powerbi/README.md](powerbi/README.md) |
+| 6. Tablero | 5 páginas de recorrido y 3 ocultas, generadas por script; títulos-conclusión, KPI con comparación y el dato clave en color | [powerbi/README.md](powerbi/README.md) |
 | 7. Hallazgos | Conclusiones de arriba | este README |
-| 8. Automatización | 65 pruebas y validación contra cifras oficiales en GitHub Actions | [.github/workflows/ci.yml](.github/workflows/ci.yml) |
+| 8. Automatización | 66 pruebas y validación contra cifras oficiales en GitHub Actions | [.github/workflows/ci.yml](.github/workflows/ci.yml) |
 | 9. Publicación | Tablero publicado en la web de Power BI y enlazado en el portafolio | [enlace](https://app.powerbi.com/view?r=eyJrIjoiZjYzMGVmYjAtNWMwNS00Y2RkLTliM2UtZjk5ZmJkNmRmMWYzIiwidCI6IjFlYmE0NDNmLTIzZTUtNDUzNC05MGQxLTA5NzZhYWJlODZhYyIsImMiOjR9&pageName=p1_resumen) |
 
 **Lo que valida el resultado:**
@@ -153,7 +156,7 @@ Para ver solo el tablero no hace falta ejecutar nada: `data/curated/` viene en e
 │   └── curated/            # Lo que lee Power BI
 ├── powerbi/                # Proyecto PBIP (TMDL + PBIR)
 ├── reports/                # Calidad, linaje, validaciones y análisis
-├── tests/                  # 65 pruebas, con recortes de los archivos reales más difíciles
+├── tests/                  # 66 pruebas, con recortes de los archivos reales más difíciles
 └── docs/                   # Un documento por fase, fuentes oficiales y capturas
 ```
 

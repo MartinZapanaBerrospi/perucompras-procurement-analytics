@@ -20,9 +20,11 @@ public static class Win {
 }
 '@
 
-$paginas = @("1. Resumen", "2. Catálogos", "3. Concentración", "4. Entidades", "5. Calendario", "6. Gran Compra", "7. Notas")
-$proc = Get-Process PBIDesktop | Where-Object MainWindowTitle | Select-Object -First 1
-if (-not $proc) { throw "Power BI Desktop no está abierto" }
+# Prefijo sin tildes de cada pestaña, en el orden de las capturas (las tres últimas son páginas ocultas)
+$paginas = @("1. Resumen", "2. ", "3. Prov", "4. Cal", "5. Gran", "Detalle", "Consulta", "Sobre los")
+# Puede haber otras ventanas de Power BI Desktop abiertas (otros proyectos): se toma solo la de este informe
+$proc = Get-Process PBIDesktop | Where-Object { $_.MainWindowTitle -like '*perucompras*' } | Select-Object -First 1
+if (-not $proc) { throw "Power BI Desktop no tiene abierto perucompras" }
 $hwnd = $proc.MainWindowHandle
 $raiz = [System.Windows.Automation.AutomationElement]::FromHandle($hwnd)
 New-Item -ItemType Directory -Force $Salida | Out-Null
@@ -33,7 +35,7 @@ $estabaMinimizada = [Win]::IsIconic($hwnd)
 if ($estabaMinimizada) { [Win]::ShowWindow($hwnd, 4) | Out-Null }           # SW_SHOWNOACTIVATE
 # Tamaño fijo para que el lienzo entre completo; al fondo y sin activar
 [Win]::SetWindowPos($hwnd, [IntPtr]1, 0, 0, 1920, 1040, 0x0010) | Out-Null   # HWND_BOTTOM; NOACTIVATE
-Start-Sleep -Seconds 5
+Start-Sleep -Seconds 20             # el árbol de accesibilidad tarda en aparecer tras restaurar
 
 function Capturar([string]$archivo) {
     $r = New-Object Win+RECT; [Win]::GetWindowRect($hwnd, [ref]$r) | Out-Null
@@ -47,14 +49,14 @@ function Capturar([string]$archivo) {
 
 for ($i = 0; $i -lt $paginas.Count; $i++) {
     $nombre = $paginas[$i]
-    # Busca la pestaña por el número de página ("3. "), que no depende de tildes ni del estado de la pestaña
-    $prefijo = $nombre.Substring(0, 3)
+    # Busca la pestaña por su prefijo, que no depende de tildes ni del estado de la pestaña
+    $prefijo = $nombre
     $pestana = $null
     # El árbol de accesibilidad tarda en cargarse tras restaurar la ventana: hasta 5 intentos
     for ($intento = 0; $intento -lt 5 -and -not $pestana; $intento++) {
         if ($intento) { Start-Sleep -Seconds 3 }
         foreach ($e in $raiz.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)) {
-            if ($e.Current.Name -and $e.Current.Name.StartsWith($prefijo) -and $e.Current.Name.Length -lt 40) {
+            if ($e.Current.Name -and $e.Current.Name.Contains($prefijo) -and $e.Current.Name.Length -lt 40) {
                 $p0 = $null
                 if ($e.TryGetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern, [ref]$p0) -or
                     $e.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern, [ref]$p0)) { $pestana = $e; break }
