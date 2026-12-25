@@ -3,11 +3,11 @@
   "name": "kpi_monto",
   "position": {
     "x": 24,
-    "y": 88,
-    "z": 2000,
+    "y": 72,
+    "z": 3000,
     "height": 92,
-    "width": 232,
-    "tabOrder": 2000
+    "width": 296,
+    "tabOrder": 3000
   },
   "visual": {
     "visualType": "card",
@@ -23,11 +23,11 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "Monto (S/ millones)"
+                  "Property": "KPI monto (S/ millones)"
                 }
               },
-              "queryRef": "_Medidas.Monto (S/ millones)",
-              "nativeQueryRef": "Monto (S/ millones)"
+              "queryRef": "_Medidas.KPI monto (S/ millones)",
+              "nativeQueryRef": "KPI monto (S/ millones)"
             }
           ]
         }
@@ -40,7 +40,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "22D"
+                  "Value": "24D"
                 }
               }
             },
@@ -49,7 +49,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#1f5f99'"
+                      "Value": "'#1b1f24'"
                     }
                   }
                 }
@@ -170,7 +170,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Monto comprado (S/ millones)'"
+                  "Value": "'Monto ene–set 2026 (S/ millones)'"
                 }
               }
             },

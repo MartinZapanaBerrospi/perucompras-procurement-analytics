@@ -316,6 +316,230 @@ table _Medidas
 		displayFolder: 7. Textos
 		lineageTag: fd092a21-c86a-51ba-9d0f-dc35cde7454e
 
+	/// Monto (s/ millones) de enero al corte de 2026, sin importar los segmentadores.
+	measure 'KPI monto (S/ millones)' = CALCULATE ( [Monto (S/ millones)], REMOVEFILTERS ( dim_fecha ), dim_fecha[anio] = 2026, dim_fecha[mes] <= 9 )
+		formatString: #,##0.0
+		displayFolder: 8. Tablero
+		lineageTag: 534a5082-af32-5a91-a25c-1b9ed2d25148
+
+	/// Cambio frente al mismo periodo de 2025, con flecha.
+	measure 'KPI monto (S/ millones) comparación' =
+			VAR a = CALCULATE ( [Monto (S/ millones)], REMOVEFILTERS ( dim_fecha ), dim_fecha[anio] = 2026, dim_fecha[mes] <= 9 )
+			VAR b = CALCULATE ( [Monto (S/ millones)], REMOVEFILTERS ( dim_fecha ), dim_fecha[anio] = 2025, dim_fecha[mes] <= 9 )
+			VAR v = DIVIDE ( a - b, b ) * 100
+			RETURN
+			    IF ( v < 0, "▼ ", "▲ " ) & SUBSTITUTE ( FORMAT ( ABS ( v ), "0.0", "en-US" ), ".", "," )
+			        &" % vs ene–set 2025"
+		displayFolder: 8. Tablero
+		lineageTag: 91042ad1-0177-5af9-9d82-4d36f4ce5c1e
+
+	/// Color de la comparación: verde si mejora, rojo si empeora.
+	measure 'KPI monto (S/ millones) color' =
+			VAR a = CALCULATE ( [Monto (S/ millones)], REMOVEFILTERS ( dim_fecha ), dim_fecha[anio] = 2026, dim_fecha[mes] <= 9 )
+			VAR b = CALCULATE ( [Monto (S/ millones)], REMOVEFILTERS ( dim_fecha ), dim_fecha[anio] = 2025, dim_fecha[mes] <= 9 )
+			RETURN
+			    IF ( a >= b, "#2a7d4f", "#b8433a" )
+		displayFolder: 8. Tablero
+		lineageTag: b631756d-5e3e-5663-8649-581507a98e4f
+
+	/// Órdenes de enero al corte de 2026, sin importar los segmentadores.
+	measure 'KPI órdenes' = CALCULATE ( [Órdenes], REMOVEFILTERS ( dim_fecha ), dim_fecha[anio] = 2026, dim_fecha[mes] <= 9 )
+		formatString: #,##0
+		displayFolder: 8. Tablero
+		lineageTag: 2761644c-c09e-5188-9dc4-bdfd1b340634
+
+	/// Cambio frente al mismo periodo de 2025, con flecha.
+	measure 'KPI órdenes comparación' =
+			VAR a = CALCULATE ( [Órdenes], REMOVEFILTERS ( dim_fecha ), dim_fecha[anio] = 2026, dim_fecha[mes] <= 9 )
+			VAR b = CALCULATE ( [Órdenes], REMOVEFILTERS ( dim_fecha ), dim_fecha[anio] = 2025, dim_fecha[mes] <= 9 )
+			VAR v = DIVIDE ( a - b, b ) * 100
+			RETURN
+			    IF ( v < 0, "▼ ", "▲ " ) & SUBSTITUTE ( FORMAT ( ABS ( v ), "0.0", "en-US" ), ".", "," )
+			        &" % vs ene–set 2025"
+		displayFolder: 8. Tablero
+		lineageTag: ef7f5ee4-d22b-55ac-a35b-ffd11a3eab88
+
+	/// Color de la comparación: verde si mejora, rojo si empeora.
+	measure 'KPI órdenes color' = "#4a5058"
+		displayFolder: 8. Tablero
+		lineageTag: e2cc2081-0911-543d-ae71-73bc04a0698b
+
+	/// Proveedores de enero al corte de 2026, sin importar los segmentadores.
+	measure 'KPI proveedores' = CALCULATE ( [Proveedores con ventas], REMOVEFILTERS ( dim_fecha ), dim_fecha[anio] = 2026, dim_fecha[mes] <= 9 )
+		formatString: #,##0
+		displayFolder: 8. Tablero
+		lineageTag: 411e999f-bdac-55ad-9b5d-0483080f4422
+
+	/// Cambio frente al mismo periodo de 2025, con flecha.
+	measure 'KPI proveedores comparación' =
+			VAR a = CALCULATE ( [Proveedores con ventas], REMOVEFILTERS ( dim_fecha ), dim_fecha[anio] = 2026, dim_fecha[mes] <= 9 )
+			VAR b = CALCULATE ( [Proveedores con ventas], REMOVEFILTERS ( dim_fecha ), dim_fecha[anio] = 2025, dim_fecha[mes] <= 9 )
+			VAR v = DIVIDE ( a - b, b ) * 100
+			RETURN
+			    IF ( v < 0, "▼ ", "▲ " ) & SUBSTITUTE ( FORMAT ( ABS ( v ), "0.0", "en-US" ), ".", "," )
+			        &" % vs ene–set 2025"
+		displayFolder: 8. Tablero
+		lineageTag: b8e9c4a6-2298-5899-8675-7b7c6361e658
+
+	/// Color de la comparación: verde si mejora, rojo si empeora.
+	measure 'KPI proveedores color' =
+			VAR a = CALCULATE ( [Proveedores con ventas], REMOVEFILTERS ( dim_fecha ), dim_fecha[anio] = 2026, dim_fecha[mes] <= 9 )
+			VAR b = CALCULATE ( [Proveedores con ventas], REMOVEFILTERS ( dim_fecha ), dim_fecha[anio] = 2025, dim_fecha[mes] <= 9 )
+			RETURN
+			    IF ( a >= b, "#2a7d4f", "#b8433a" )
+		displayFolder: 8. Tablero
+		lineageTag: 0b85741f-49bf-5000-92c1-24c543bade07
+
+	/// % gran compra de enero al corte de 2026, sin importar los segmentadores.
+	measure 'KPI % Gran Compra' = CALCULATE ( [% Gran Compra], REMOVEFILTERS ( dim_fecha ), dim_fecha[anio] = 2026, dim_fecha[mes] <= 9 )
+		formatString: 0.0%
+		displayFolder: 8. Tablero
+		lineageTag: 52cd1df1-f392-5232-80e8-db80f9864dde
+
+	/// Cambio frente al mismo periodo de 2025, con flecha.
+	measure 'KPI % Gran Compra comparación' =
+			VAR a = CALCULATE ( [% Gran Compra], REMOVEFILTERS ( dim_fecha ), dim_fecha[anio] = 2026, dim_fecha[mes] <= 9 )
+			VAR b = CALCULATE ( [% Gran Compra], REMOVEFILTERS ( dim_fecha ), dim_fecha[anio] = 2025, dim_fecha[mes] <= 9 )
+			VAR v = ( a - b ) * 100
+			RETURN
+			    IF ( v < 0, "▼ ", "▲ " ) & SUBSTITUTE ( FORMAT ( ABS ( v ), "0.0", "en-US" ), ".", "," )
+			        &" pp vs ene–set 2025"
+		displayFolder: 8. Tablero
+		lineageTag: 7fde4a94-a095-5fe2-aa97-72f6f30b010f
+
+	/// Color de la comparación: verde si mejora, rojo si empeora.
+	measure 'KPI % Gran Compra color' =
+			VAR a = CALCULATE ( [% Gran Compra], REMOVEFILTERS ( dim_fecha ), dim_fecha[anio] = 2026, dim_fecha[mes] <= 9 )
+			VAR b = CALCULATE ( [% Gran Compra], REMOVEFILTERS ( dim_fecha ), dim_fecha[anio] = 2025, dim_fecha[mes] <= 9 )
+			RETURN
+			    IF ( a >= b, "#2a7d4f", "#b8433a" )
+		displayFolder: 8. Tablero
+		lineageTag: b2de9007-f724-5aab-909b-f54b2bb4f426
+
+	/// Monto de enero al corte de 2026, en el contexto de la fila (catálogo).
+	measure 'Monto ene–set 2026 (S/ millones)' = CALCULATE ( [Monto (S/ millones)], REMOVEFILTERS ( dim_fecha ), dim_fecha[anio] = 2026, dim_fecha[mes] <= 9 )
+		formatString: #,##0.0
+		displayFolder: 8. Tablero
+		lineageTag: 625a3816-904e-511b-a9c2-44189ebe19a2
+
+	/// Variación del monto de enero al corte, 2026 frente a 2025. No depende de segmentadores: reemplaza a la variación interanual que pedía elegir un año.
+	measure 'Var. ene–set 2026 vs 2025' =
+			VAR a = CALCULATE ( [Monto], REMOVEFILTERS ( dim_fecha ), dim_fecha[anio] = 2026, dim_fecha[mes] <= 9 )
+			VAR b = CALCULATE ( [Monto], REMOVEFILTERS ( dim_fecha ), dim_fecha[anio] = 2025, dim_fecha[mes] <= 9 )
+			RETURN
+			    IF ( NOT ISBLANK ( b ), DIVIDE ( a - b, b ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 8. Tablero
+		lineageTag: 908e045c-3d78-5ff6-9eda-7a4e6d1f34ed
+
+	/// Rojo si el monto baja, verde si sube.
+	measure 'Color variación' =
+			VAR v = [Var. ene–set 2026 vs 2025]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( v ), "#4a5058", v < 0, "#b8433a", "#2a7d4f" )
+		displayFolder: 8. Tablero
+		lineageTag: 18bbec17-0182-5611-9ecf-9aa56fcd4baf
+
+	/// Puesto del catálogo por monto de enero al corte de 2026.
+	measure 'Rango del catálogo' =
+			IF (
+			    HASONEVALUE ( dim_catalogo[catalogo] ),
+			    RANKX ( ALL ( dim_catalogo ), CALCULATE ( [Monto], REMOVEFILTERS ( dim_fecha ), dim_fecha[anio] = 2026, dim_fecha[mes] <= 9 ), , DESC )
+			)
+		formatString: 0
+		displayFolder: 8. Tablero
+		lineageTag: ef0abf4f-4cac-52ae-98bf-df2a367e06cf
+
+	/// Proveedores con ventas de enero al corte de 2022.
+	measure 'Proveedores ene–set 2022' = CALCULATE ( [Proveedores con ventas], REMOVEFILTERS ( dim_fecha ), dim_fecha[anio] = 2022, dim_fecha[mes] <= 9 )
+		formatString: #,##0
+		displayFolder: 8. Tablero
+		lineageTag: 47a77afc-a008-5cb5-ad06-289604dde9b2
+
+	/// Proveedores con ventas de enero al corte de 2026.
+	measure 'Proveedores ene–set 2026' = CALCULATE ( [Proveedores con ventas], REMOVEFILTERS ( dim_fecha ), dim_fecha[anio] = 2026, dim_fecha[mes] <= 9 )
+		formatString: #,##0
+		displayFolder: 8. Tablero
+		lineageTag: 801b0852-ed20-5add-8ae2-eb8cb58f9a56
+
+	/// Puesto por monto total entre los catálogos con ventas en 2022 y en 2026 (los que se pueden comparar: otros nacieron o cerraron en el periodo).
+	measure 'Rango del catálogo comparable' =
+			VAR comparables = FILTER ( ALL ( dim_catalogo ), [Proveedores ene–set 2022] > 0 && [Proveedores ene–set 2026] > 0 )
+			VAR actual = SELECTEDVALUE ( dim_catalogo[catalogo_id] )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( actual ) && actual IN SELECTCOLUMNS ( comparables, "id", dim_catalogo[catalogo_id] ),
+			        RANKX ( comparables, CALCULATE ( [Monto], REMOVEFILTERS ( dim_fecha ) ), , DESC )
+			    )
+		formatString: 0
+		displayFolder: 8. Tablero
+		lineageTag: 82229033-c1eb-53bc-a257-208e0ac60609
+
+	/// Proveedores de enero al corte de 2022, solo en los 7 mayores catálogos comparables.
+	measure 'Proveedores 2022 (7 mayores catálogos)' =
+			VAR r = [Rango del catálogo comparable]
+			RETURN
+			    IF ( NOT ISBLANK ( r ) && r <= 7, [Proveedores ene–set 2022] )
+		formatString: #,##0
+		displayFolder: 8. Tablero
+		lineageTag: 9a6deda4-bf72-5378-b299-97d73ff57d06
+
+	/// Proveedores de enero al corte de 2026, solo en los 7 mayores catálogos comparables.
+	measure 'Proveedores 2026 (7 mayores catálogos)' =
+			VAR r = [Rango del catálogo comparable]
+			RETURN
+			    IF ( NOT ISBLANK ( r ) && r <= 7, [Proveedores ene–set 2026] )
+		formatString: #,##0
+		displayFolder: 8. Tablero
+		lineageTag: 817258ea-0ecd-5267-8d23-103a891676f7
+
+	/// Órdenes por año, sin el año en curso (incompleto).
+	measure 'Órdenes (años completos)' = IF ( MAX ( dim_fecha[anio] ) <= 2025, [Órdenes] )
+		formatString: #,##0
+		displayFolder: 8. Tablero
+		lineageTag: 9d2b6215-5096-53e6-97e8-89efe9bbe6d1
+
+	/// Ticket mediano por año, sin el año en curso (incompleto).
+	measure 'Ticket mediano (años completos)' = IF ( MAX ( dim_fecha[anio] ) <= 2025, [Ticket mediano] )
+		formatString: #,##0
+		displayFolder: 8. Tablero
+		lineageTag: 6f7b36f2-780a-5747-9d1c-f4c15249cd14
+
+	/// Resalta 2026 en los gráficos por mes o por año.
+	measure 'Color último año' = IF ( MAX ( dim_fecha[anio] ) = 2026, "#1f5f99", "#c3c8cf" )
+		displayFolder: 8. Tablero
+		lineageTag: d8602307-12f1-52c6-8ae5-aca86cbdc6e2
+
+	/// Resalta 2025, el último año completo.
+	measure 'Color último año completo' = IF ( MAX ( dim_fecha[anio] ) = 2025, "#1f5f99", "#c3c8cf" )
+		displayFolder: 8. Tablero
+		lineageTag: 78d26023-add3-5167-a441-6ae47b0a7cf4
+
+	/// 2022 en gris oscuro y 2026 en azul: los dos años que se comparan.
+	measure 'Color primer y último año' = SWITCH ( MAX ( dim_fecha[anio] ), 2022, "#6c757d", 2026, "#1f5f99", "#c3c8cf" )
+		displayFolder: 8. Tablero
+		lineageTag: 528b4d78-644d-51d3-9023-f533a2bbae84
+
+	/// Resalta los dos rubros con más monto.
+	measure 'Color rubro' =
+			IF (
+			    RANKX ( ALL ( dim_catalogo[rubro] ), CALCULATE ( [Monto] ), , DESC ) <= 2,
+			    "#1f5f99",
+			    "#c3c8cf"
+			)
+		displayFolder: 8. Tablero
+		lineageTag: 01b84676-be39-5183-9586-7fe3e8dbe398
+
+	/// Resalta octubre, noviembre y diciembre.
+	measure 'Color cierre de año' = IF ( MAX ( dim_fecha[mes] ) >= 10, "#1f5f99", "#c3c8cf" )
+		displayFolder: 8. Tablero
+		lineageTag: 5b5a74e2-6d54-5104-9b54-ce774de0a2bb
+
+	/// Resalta el tramo de S/ 99 000 a 99 999, justo bajo el umbral de la Gran Compra.
+	measure 'Color tramo' = IF ( SELECTEDVALUE ( fact_orden[tramo_umbral_miles] ) = 99, "#1f5f99", "#c3c8cf" )
+		displayFolder: 8. Tablero
+		lineageTag: f94b545d-a919-59dc-a4c6-38df552c8bce
+
 	column Columna
 		dataType: string
 		isHidden

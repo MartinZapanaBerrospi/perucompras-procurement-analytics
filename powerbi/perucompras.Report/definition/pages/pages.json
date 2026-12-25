@@ -2,12 +2,13 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.1.0/schema.json",
   "pageOrder": [
     "p1_resumen",
-    "p2_catalogos",
-    "p3_concentracion",
-    "p4_entidades",
-    "p5_calendario",
-    "p6_gran_compra",
-    "p7_notas"
+    "p2_ordenes",
+    "p3_proveedores",
+    "p4_calendario",
+    "p5_gran_compra",
+    "p6_concentracion",
+    "p7_entidades",
+    "p8_notas"
   ],
   "activePageName": "p1_resumen"
 }

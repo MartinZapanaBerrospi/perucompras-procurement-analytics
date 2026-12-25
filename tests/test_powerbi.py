@@ -66,6 +66,8 @@ def test_los_visuales_caben_en_el_lienzo_y_no_se_enciman():
             assert p["x"] + p["width"] <= 1280 and p["y"] + p["height"] <= 720, (page, name)
         for i, (a, pa) in enumerate(boxes):
             for b, pb in boxes[i + 1:]:
+                if a.startswith("nota_") or b.startswith("nota_"):
+                    continue  # anotaciones dentro de un gráfico: se revisan aparte
                 overlap = (pa["x"] < pb["x"] + pb["width"] and pb["x"] < pa["x"] + pa["width"]
                            and pa["y"] < pb["y"] + pb["height"] and pb["y"] < pa["y"] + pa["height"])
                 assert not overlap, (page, a, b)
@@ -92,6 +94,16 @@ def test_los_visuales_solo_usan_medidas_y_columnas_del_modelo():
     for visuals in visuals_by_page().values():
         for v in visuals:
             walk(v)
+
+
+def test_las_anotaciones_quedan_dentro_de_un_grafico():
+    for page, visuals in visuals_by_page().items():
+        for note in (v for v in visuals if v["name"].startswith("nota_")):
+            n = note["position"]
+            assert any(v["visual"]["visualType"] != "textbox"
+                       and v["position"]["x"] <= n["x"] and n["x"] + n["width"] <= v["position"]["x"] + v["position"]["width"]
+                       and v["position"]["y"] <= n["y"] and n["y"] + n["height"] <= v["position"]["y"] + v["position"]["height"]
+                       for v in visuals), (page, note["name"])
 
 
 def test_cada_pagina_tiene_titulo_y_fuente():
