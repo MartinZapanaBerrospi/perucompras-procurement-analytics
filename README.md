@@ -182,3 +182,9 @@ publicadas por la Central de Compras Públicas – Perú Compras. Validación co
 [boletines e Infocifras de Perú Compras](https://www.gob.pe/institucion/perucompras/colecciones/689-boletines-peru-compras),
 guardados en [`docs/fuentes/`](docs/fuentes/). Son información pública. Código bajo licencia
 [MIT](LICENSE).
+
+## Autor
+
+**Martín Zapana Berrospi** — Estudiante de Ingeniería de Sistemas y Bachiller en Ciencias con mención en Matemática, Universidad Nacional de Ingeniería (UNI).
+
+[Portafolio](https://www.martinzapana.com) · [LinkedIn](https://www.linkedin.com/in/martin-eduardo-zapana-berrospi/) · [GitHub](https://github.com/MartinZapanaBerrospi)
